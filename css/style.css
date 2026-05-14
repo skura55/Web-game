@@ -1,0 +1,493 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@400;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow: hidden;
+    background: #0a0a0f;
+    font-family: 'Noto Sans SC', 'Orbitron', sans-serif;
+}
+
+#game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#bg-canvas {
+    z-index: 1;
+}
+
+#game-canvas {
+    z-index: 2;
+}
+
+#hand-canvas {
+    z-index: 3;
+}
+
+#effect-canvas {
+    z-index: 4;
+    pointer-events: none;
+}
+
+#ui-overlay {
+    position: absolute;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+#header {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 40px;
+}
+
+#game-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, #00f0ff, #ff00ff, #ffdd00, #00ff88);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientShift 3s ease infinite;
+    filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.8));
+    letter-spacing: 6px;
+}
+
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+#countdown {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #00f0ff;
+    text-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+    background: rgba(10, 10, 20, 0.7);
+    border: 2px solid #00f0ff;
+    border-radius: 10px;
+    padding: 10px 20px;
+    backdrop-filter: blur(10px);
+}
+
+#countdown.warning {
+    color: #ff0066;
+    border-color: #ff0066;
+    text-shadow: 0 0 15px rgba(255, 0, 102, 0.6);
+}
+
+#stats {
+    position: absolute;
+    top: 90px;
+    right: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.stat-box {
+    background: rgba(10, 10, 20, 0.7);
+    border: 2px solid #00f0ff;
+    border-radius: 10px;
+    padding: 15px 25px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.3),
+                inset 0 0 15px rgba(0, 240, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.2), transparent);
+    animation: scan 2s linear infinite;
+}
+
+@keyframes scan {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+.stat-label {
+    display: block;
+    font-size: 0.9rem;
+    color: #00f0ff;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.stat-value {
+    display: block;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 0 10px currentColor;
+}
+
+#hand-status {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 40px;
+}
+
+.hand-indicator {
+    background: rgba(10, 10, 20, 0.7);
+    border: 2px solid #333;
+    border-radius: 15px;
+    padding: 15px 30px;
+    backdrop-filter: blur(10px);
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.hand-indicator.active {
+    border-color: #ff0066;
+    box-shadow: 0 0 20px rgba(255, 0, 102, 0.5);
+    background: rgba(255, 0, 102, 0.1);
+}
+
+.hand-indicator.open {
+    border-color: #00ff88;
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+}
+
+.hand-label {
+    display: block;
+    font-size: 0.8rem;
+    color: #888;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.hand-state {
+    display: block;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #00ff88;
+    transition: color 0.3s ease;
+}
+
+.hand-indicator.active .hand-state {
+    color: #ff0066;
+}
+
+#instructions {
+    position: absolute;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    color: #00f0ff;
+    animation: fadeInOut 2s ease-in-out infinite;
+}
+
+#instructions p {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+}
+
+#instructions .small {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+@keyframes fadeInOut {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.shake {
+    animation: shake 0.5s ease;
+}
+
+#start-screen {
+    position: absolute;
+    z-index: 100;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(0, 240, 255, 0.08) 0%, rgba(10, 10, 15, 0.98) 70%);
+}
+
+#start-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.start-content {
+    position: relative;
+    z-index: 101;
+    text-align: center;
+}
+
+.start-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 5rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, #00f0ff, #ff00ff, #ffdd00, #00ff88);
+    background-size: 400% 400%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientShift 3s ease infinite;
+    filter: drop-shadow(0 0 30px rgba(0, 240, 255, 0.8));
+    letter-spacing: 12px;
+    margin-bottom: 40px;
+}
+
+.start-subtitle {
+    font-size: 1.5rem;
+    color: #00f0ff;
+    margin-bottom: 15px;
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+}
+
+.start-description {
+    font-size: 1.1rem;
+    color: #888;
+    margin-bottom: 60px;
+    line-height: 1.8;
+}
+
+.start-btn {
+    font-family: 'Orbitron', 'Noto Sans SC', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    padding: 20px 60px;
+    background: transparent;
+    color: #00f0ff;
+    border: 3px solid #00f0ff;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    position: relative;
+    overflow: hidden;
+}
+
+.start-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.3), transparent);
+    transition: left 0.5s ease;
+}
+
+.start-btn:hover {
+    background: rgba(0, 240, 255, 0.1);
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.5),
+                inset 0 0 30px rgba(0, 240, 255, 0.1);
+    transform: scale(1.05);
+}
+
+.start-btn:hover::before {
+    left: 100%;
+}
+
+#end-screen {
+    position: absolute;
+    z-index: 200;
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10, 10, 15, 0.95);
+    backdrop-filter: blur(20px);
+}
+
+.end-content {
+    text-align: center;
+    max-width: 500px;
+    width: 90%;
+}
+
+.end-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: #ff00ff;
+    margin-bottom: 40px;
+    text-shadow: 0 0 30px rgba(255, 0, 255, 0.6);
+}
+
+.end-stats {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 50px;
+}
+
+.end-stat {
+    background: rgba(10, 10, 20, 0.7);
+    border: 2px solid #00f0ff;
+    border-radius: 15px;
+    padding: 25px 30px;
+    text-align: center;
+}
+
+.end-stat-label {
+    display: block;
+    font-size: 0.9rem;
+    color: #00f0ff;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.end-stat-value {
+    display: block;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 0 15px currentColor;
+}
+
+.end-buttons {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+}
+
+.end-btn {
+    font-family: 'Orbitron', 'Noto Sans SC', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: 15px 40px;
+    border: 2px solid;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    background: transparent;
+}
+
+.end-btn.primary {
+    color: #00ff88;
+    border-color: #00ff88;
+}
+
+.end-btn.primary:hover {
+    background: rgba(0, 255, 136, 0.1);
+    box-shadow: 0 0 25px rgba(0, 255, 136, 0.5);
+    transform: scale(1.05);
+}
+
+.end-btn.secondary {
+    color: #ffdd00;
+    border-color: #ffdd00;
+}
+
+.end-btn.secondary:hover {
+    background: rgba(255, 221, 0, 0.1);
+    box-shadow: 0 0 25px rgba(255, 221, 0, 0.5);
+    transform: scale(1.05);
+}
+
+@media (max-width: 768px) {
+    #game-title {
+        font-size: 2rem;
+    }
+    
+    #stats {
+        right: 10px;
+    }
+    
+    .stat-box {
+        padding: 10px 15px;
+    }
+    
+    .stat-value {
+        font-size: 1.5rem;
+    }
+    
+    #hand-status {
+        gap: 20px;
+    }
+    
+    .hand-indicator {
+        padding: 10px 20px;
+    }
+    
+    .start-title {
+        font-size: 3rem;
+        letter-spacing: 6px;
+    }
+    
+    .start-subtitle {
+        font-size: 1.1rem;
+    }
+    
+    .start-description {
+        font-size: 0.95rem;
+    }
+    
+    .end-title {
+        font-size: 2rem;
+    }
+    
+    .end-stats {
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .end-buttons {
+        flex-direction: column;
+        gap: 15px;
+    }
+}
